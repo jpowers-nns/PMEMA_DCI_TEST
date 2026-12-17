@@ -10,8 +10,10 @@ Set EVR Mode				0x81	1000 0001
 Set EVR Register			0x04	0000 0100
 
 Orientation Normal Command:
-Segment Driver Normal			0xA1	1010 0001
-Common Driver Normal			0xC0	1100 0000
+Segment Driver Inverse			0xA1	1010 0001  -- not observed
+Segment Driver Normal (actual)		0xA0	1010 0000
+Common Driver Normal			0xC0	1100 0000  -- not observed
+Common Driver Inverse (actual)		0xC8	1100 1000
 
 Display Normal Mode Command:
 Display Normal Mode			0xA6	1010 0110

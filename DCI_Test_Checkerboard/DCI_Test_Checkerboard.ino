@@ -5,26 +5,26 @@ const int A0_PIN = 8;     // A0 INSTRUCTION/WRITE DISPLAY
 const int BKL_PIN = 9;    // BACKLIGHT ON/OFF
 const int RST_PIN = 10;   // RESET (ACTIVE LOW)
 
-// ARDUINO SPI HARDWAR (MOSI=D11, MISO=D12, CLK=D13)
+// ARDUINO SPI HARDWARE (MOSI=D11, MISO=D12, CLK=D13)
 
 // TEST IMAGE ARRAYS
 uint32_t new_image[8][33];
 
 void lcd_write_inst(uint8_t cmd) {
-  digitalWrite(CS1_PIN, HIGH);  // CHIP SELECT ON
+  digitalWrite(CS1_PIN, LOW);  // CHIP SELECT ON
   digitalWrite(A0_PIN, LOW);    // A0 Low For Instructions
   SPI.transfer(cmd);            // Write command to LCD
-  digitalWrite(CS1_PIN, LOW);   // CHIP SELECT OFF
+  digitalWrite(CS1_PIN, HIGH);   // CHIP SELECT OFF
 }
 
 void lcd_write_data(uint32_t data) {
-  digitalWrite(CS1_PIN, HIGH);  // CHIP SELECT ON
+  digitalWrite(CS1_PIN, LOW);  // CHIP SELECT ON
   digitalWrite(A0_PIN, HIGH);   // A0 High for Image Data
   SPI.transfer((data >> 24) & 0xFF);  // Split into 4 8-bit transfers (MSB first)
   SPI.transfer((data >> 16) & 0xFF);
   SPI.transfer((data >> 8) & 0xFF);
   SPI.transfer(data & 0xFF);
-  digitalWrite(CS1_PIN, LOW);   // CHIP SELECT OFF
+  digitalWrite(CS1_PIN, HIGH);   // CHIP SELECT OFF
 }
 
 void lcd_setup_normal_mode() {
@@ -35,8 +35,8 @@ void lcd_setup_normal_mode() {
   lcd_write_inst(0xE7);   // Driver On
   lcd_write_inst(0x81);   // Assert EVR Mode
   lcd_write_inst(0x04);   // Set EVR Register (Exits EVR Mode)
-  lcd_write_inst(0xA1);   // Segment Direction "Normal" (DRS claims reveresed on datasheet)
-  lcd_write_inst(0xC0);   // Common Driver "Normal"
+  lcd_write_inst(0xA1);   // Segment Direction "Normal" (DRS claims reveresed on datasheet) // READ A0
+  lcd_write_inst(0xC0);   // Common Driver "Normal"                                         // READ C8
   lcd_write_inst(0xA6);   // Display Inverse "Normal" (not inverse)
 }
 
@@ -97,7 +97,7 @@ void setup() {
   pinMode(A0_PIN, OUTPUT);
   pinMode(BKL_PIN, OUTPUT);
   pinMode(RST_PIN, OUTPUT);
-  digitalWrite(CS1_PIN, LOW);   // CHIP SELECT OFF
+  digitalWrite(CS1_PIN, HIGH);   // CHIP SELECT OFF
   digitalWrite(A0_PIN, LOW);    // DEFAULT TO INSTRUCTION
   digitalWrite(BKL_PIN, LOW);   // BACKLIGHT OFF
   digitalWrite(RST_PIN, LOW);   // HOLD IN RESET
@@ -105,7 +105,7 @@ void setup() {
   // CONFIGURE SPI HARDWARE
   SPI.begin();
   SPI.beginTransaction(SPISettings(
-    250000,     // clock in bps
+    1000000,    // clock in bps
     MSBFIRST,   // Bit order
     SPI_MODE0   // Clock polarity/phase
   ));
